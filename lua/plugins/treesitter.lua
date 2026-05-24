@@ -20,11 +20,11 @@ return {
       })
 
       -- 设置折叠 (Treesitter 语法感知折叠)
-      vim.opt.foldmethod = "expr"
-      vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-      vim.opt.foldlevel = 99 -- 默认打开所有折叠
-      vim.opt.foldlevelstart = 99
-      vim.opt.foldenable = true
+      -- vim.opt.foldmethod = "expr"
+      -- vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+      -- vim.opt.foldlevel = 99 -- 默认打开所有折叠
+      -- vim.opt.foldlevelstart = 99
+      -- vim.opt.foldenable = true
     end,
   },
 }

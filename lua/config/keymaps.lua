@@ -21,8 +21,8 @@ keymap("n", "<leader>bp", ":bprevious<cr>", { desc = "上一个 Buffer" })
 keymap("n", "<leader>bd", ":bdelete<cr>", { desc = "关闭当前 Buffer" })
 
 -- 4. 剪贴板
-keymap({"n", "v"}, "<leader>y", [["+y]], { desc = "复制到系统剪贴板" })
-keymap({"n", "v"}, "<leader>p", [["+p]], { desc = "从系统剪贴板粘贴" })
+keymap({ "n", "v" }, "<leader>y", [["+y]], { desc = "复制到系统剪贴板" })
+keymap({ "n", "v" }, "<leader>p", [["+p]], { desc = "从系统剪贴板粘贴" })
 
 -- 5. 代码智能辅助 (LSP)
 keymap("n", "<leader>d", vim.diagnostic.open_float, { desc = "查看诊断" })
