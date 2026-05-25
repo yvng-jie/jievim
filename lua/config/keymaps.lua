@@ -5,7 +5,23 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 keymap("i", "jk", "<Esc>", { desc = "快速退出插入模式" })
 keymap("n", "<leader>w", ":w<cr>", { desc = "保存文件" })
-keymap("n", "<leader>q", ":q<cr>", { desc = "关闭当前窗口" })
+keymap("n", "<leader>q", function()
+  local is_oil = vim.bo.buftype == "acwrite"
+  -- 统计正常文件 buffer 数量（排除特殊 buffer）
+  local buf_count = 0
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(buf) and vim.fn.buflisted(buf) then
+      buf_count = buf_count + 1
+    end
+  end
+  if buf_count <= 1 then
+    -- 最后一个 buffer，退出 Neovim
+    vim.cmd(is_oil and "q!" or "q")
+  else
+    -- 非最后 buffer，关闭当前 buffer
+    vim.cmd(is_oil and "bd!" or "bd")
+  end
+end, { desc = "关闭当前 Buffer" })
 keymap("n", "<leader>h", ":nohlsearch<cr>", { desc = "取消搜索高亮" })
 
 -- 2. 窗口导航
@@ -13,7 +29,7 @@ keymap("n", "<C-h>", "<C-w>h", { desc = "左移窗口" })
 keymap("n", "<C-j>", "<C-w>j", { desc = "下移窗口" })
 keymap("n", "<C-k>", "<C-w>k", { desc = "上移窗口" })
 keymap("n", "<C-l>", "<C-w>l", { desc = "右移窗口" })
-keymap("n", "<leader>e", ":NvimTreeToggle<cr>", { desc = "开关侧边栏" })
+-- <leader>e 由 oil.lua 中的 keys 定义处理（延迟加载）
 
 -- 3. Buffer 管理
 keymap("n", "<leader>bn", ":bnext<cr>", { desc = "下一个 Buffer" })

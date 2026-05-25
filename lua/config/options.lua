@@ -31,7 +31,7 @@ opt.fillchars = { eob = " ", fold = " ", foldopen = "", foldclose = "" } -
 opt.ignorecase = true
 opt.smartcase = true
 opt.incsearch = true
-opt.hlsearch = false
+opt.hlsearch = true
 
 --------------------------------------------------
 -- 系统与持久化
@@ -51,10 +51,8 @@ opt.timeoutlen = 300 -- 减小映射触发延迟
 opt.splitbelow = true
 opt.splitright = true
 
--- 折叠配置优化：增加防御性，避免 Treesitter 未加载时报错
+-- 折叠配置（由 treesitter.lua 管理）
 
-opt.foldmethod = "indent"
--- opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldenable = true

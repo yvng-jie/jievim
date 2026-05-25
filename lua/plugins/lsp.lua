@@ -10,7 +10,15 @@ return {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim" },
     opts = {
-      ensure_installed = { "lua_ls" }, -- 在这里填入你需要安装的语言服务器
+      ensure_installed = {
+        "lua_ls",     -- Lua
+        "ts_ls",      -- JS/TS/JSX/TSX (React)
+        "vue_ls",     -- Vue SFC
+        "pyright",    -- Python
+        "cssls",      -- CSS/SCSS
+        "html",       -- HTML
+        "emmet_ls",   -- Emmet 快捷补全
+      },
     },
   },
 
@@ -18,14 +26,64 @@ return {
   {
     "neovim/nvim-lspconfig",
     config = function()
-      -- 新版语法：不需要再用 setup()，直接在 vim.lsp.config 中定义
+      -- Lua
       vim.lsp.config("lua_ls", {
         cmd = { "lua-language-server" },
         root_markers = { ".luarc.json", ".git" },
       })
-      
-      -- 如果你需要启用它
       vim.lsp.enable("lua_ls")
+
+      -- TypeScript / JavaScript / React (TSX/JSX)
+      vim.lsp.config("typescript-language-server", {
+        cmd = { "typescript-language-server", "--stdio" },
+        root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
+        filetypes = { "javascript", "typescript", "javascriptreact", "typescriptreact" },
+      })
+      vim.lsp.enable("typescript-language-server")
+
+      -- Vue
+      vim.lsp.config("vue-language-server", {
+        cmd = { "vue-language-server", "--stdio" },
+        root_markers = { "vue.config.js", "nuxt.config.js", "nuxt.config.ts", "package.json", ".git" },
+        filetypes = { "vue" },
+        init_options = {
+          typescript = {
+            tsdk = vim.fn.stdpath("data") .. "/mason/packages/typescript-language-server/node_modules/typescript/lib",
+          },
+        },
+      })
+      vim.lsp.enable("vue-language-server")
+
+      -- Python
+      vim.lsp.config("pyright", {
+        cmd = { "pyright-langserver", "--stdio" },
+        root_markers = { "pyproject.toml", "setup.py", "requirements.txt", ".git" },
+        filetypes = { "python" },
+      })
+      vim.lsp.enable("pyright")
+
+      -- CSS
+      vim.lsp.config("css-lsp", {
+        cmd = { "css-languageserver", "--stdio" },
+        root_markers = { "package.json", ".git" },
+        filetypes = { "css", "scss", "less" },
+      })
+      vim.lsp.enable("css-lsp")
+
+      -- HTML
+      vim.lsp.config("html-lsp", {
+        cmd = { "html-languageserver", "--stdio" },
+        root_markers = { "package.json", ".git" },
+        filetypes = { "html" },
+      })
+      vim.lsp.enable("html-lsp")
+
+      -- Emmet
+      vim.lsp.config("emmet-ls", {
+        cmd = { "emmet-ls", "--stdio" },
+        filetypes = { "html", "css", "scss", "javascriptreact", "typescriptreact", "vue" },
+      })
+      vim.lsp.enable("emmet-ls")
     end,
   },
 

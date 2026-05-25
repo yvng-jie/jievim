@@ -8,7 +8,8 @@ return {
       configs.setup({
         -- 确保这些语法解析器已安装
         ensure_installed = {
-          "typescript", "tsx", "javascript", "lua", "vim", "python", "html", "css"
+          "typescript", "tsx", "javascript", "lua", "vim", "python",
+          "html", "css", "scss", "vue", "json",
         },
         highlight = {
           enable = true,
@@ -19,12 +20,11 @@ return {
         },
       })
 
-      -- 设置折叠 (Treesitter 语法感知折叠)
-      -- vim.opt.foldmethod = "expr"
-      -- vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-      -- vim.opt.foldlevel = 99 -- 默认打开所有折叠
-      -- vim.opt.foldlevelstart = 99
-      -- vim.opt.foldenable = true
+      -- 暂用 indent 折叠（更稳定），确认 Treesitter 折叠方案后再启用
+      vim.opt.foldmethod = "indent"
+      vim.opt.foldlevel = 99
+      vim.opt.foldlevelstart = 99
+      vim.opt.foldenable = true
     end,
   },
 }

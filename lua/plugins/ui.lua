@@ -10,6 +10,10 @@ return {
         transparent = true, -- 如果你想背景透明，可以设为 true
       })
       vim.cmd([[colorscheme tokyonight-storm]])
+
+      -- 自定义搜索高亮：更鲜艳的黄色背景
+      vim.api.nvim_set_hl(0, "Search", { bg = "#e0af68", fg = "#1a1b26", bold = true })
+      vim.api.nvim_set_hl(0, "CurSearch", { bg = "#ff966c", fg = "#1a1b26", bold = true })
     end,
   },
   -- 2. 图标支持 (状态栏必备)
