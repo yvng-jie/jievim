@@ -10,6 +10,7 @@ return {
         ensure_installed = {
           "typescript", "tsx", "javascript", "lua", "vim", "python",
           "html", "css", "scss", "vue", "json",
+          "markdown", "markdown_inline",
         },
         highlight = {
           enable = true,

@@ -15,11 +15,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Make sure to setup `mapleader` and `maplocalleader` before
--- loading lazy.nvim so that mappings are correct.
--- This is also a good place to setup other settings (vim.opt)
-vim.g.mapleader = " "
-vim.g.maplocalleader = "\\"
+-- mapleader / maplocalleader 统一在 lua/config/keymaps.lua 里设置（它比本文件先加载）
 
 -- Setup lazy.nvim
 require("lazy").setup({

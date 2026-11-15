@@ -10,8 +10,6 @@ return {
     { "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Telescope 全局搜索" },
     { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Telescope 查找 Buffer" },
     { "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Telescope 查找帮助" },
-    { "<leader>fd", "<cmd>Telescope find_files cwd=%:p:h<cr>", desc = "当前目录下搜索文件" },
-    { "<leader>f.", "<cmd>Telescope live_grep cwd=%:p:h<cr>", desc = "当前目录下全文搜索" },
   },
   config = function()
     local telescope = require("telescope")

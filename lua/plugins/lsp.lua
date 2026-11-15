@@ -27,8 +27,14 @@ return {
     "neovim/nvim-lspconfig",
     config = function()
       -- vtsls: 添加 vue 文件类型，让 vue_ls 能找到运行中的 TS 服务器
+      -- 同时禁用 vtsls 的格式化（它不支持 Vue），由 vue_ls 处理
       vim.lsp.config("vtsls", {
         filetypes = { "javascript", "typescript", "javascriptreact", "typescriptreact", "vue" },
+        before_init = function(params)
+          -- 禁用 vtsls 的格式化（它不支持 Vue 文件格式化），由 vue_ls 处理
+          params.capabilities.textDocument.formatting = nil
+          params.capabilities.textDocument.rangeFormatting = nil
+        end,
       })
 
       -- vue_ls: 指定 tsdk 路径

@@ -6,8 +6,6 @@ vim.g.maplocalleader = " "
 keymap("i", "jk", "<Esc>", { desc = "快速退出插入模式" })
 keymap("n", "<leader>w", ":w<cr>", { desc = "保存文件" })
 keymap("n", "<leader>q", function()
-  local is_oil = vim.bo.buftype == "acwrite"
-  -- 统计正常文件 buffer 数量（排除特殊 buffer）
   local buf_count = 0
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(buf) and vim.fn.buflisted(buf) then
@@ -15,11 +13,9 @@ keymap("n", "<leader>q", function()
     end
   end
   if buf_count <= 1 then
-    -- 最后一个 buffer，退出 Neovim
-    vim.cmd(is_oil and "q!" or "q")
+    vim.cmd("q")
   else
-    -- 非最后 buffer，关闭当前 buffer
-    vim.cmd(is_oil and "bd!" or "bd")
+    vim.cmd("bd")
   end
 end, { desc = "关闭当前 Buffer" })
 keymap("n", "<leader>h", ":nohlsearch<cr>", { desc = "取消搜索高亮" })
@@ -29,12 +25,14 @@ keymap("n", "<C-h>", "<C-w>h", { desc = "左移窗口" })
 keymap("n", "<C-j>", "<C-w>j", { desc = "下移窗口" })
 keymap("n", "<C-k>", "<C-w>k", { desc = "上移窗口" })
 keymap("n", "<C-l>", "<C-w>l", { desc = "右移窗口" })
--- <leader>e 由 oil.lua 中的 keys 定义处理（延迟加载）
+keymap("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "切换文件树" })
+keymap("n", "<leader>fe", "<cmd>NvimTreeFindFile<cr>", { desc = "定位当前文件" })
 
 -- 3. Buffer 管理
 keymap("n", "<leader>bn", ":bnext<cr>", { desc = "下一个 Buffer" })
 keymap("n", "<leader>bp", ":bprevious<cr>", { desc = "上一个 Buffer" })
-keymap("n", "<leader>bd", ":bdelete<cr>", { desc = "关闭当前 Buffer" })
+keymap("n", "]b", ":bnext<cr>", { desc = "下一个 Buffer" })
+keymap("n", "[b", ":bprevious<cr>", { desc = "上一个 Buffer" })
 
 -- 4. 剪贴板
 keymap({ "n", "v" }, "<leader>y", [["+y]], { desc = "复制到系统剪贴板" })
@@ -60,14 +58,26 @@ vim.keymap.set("n", "<Leader>zr", "zR", { desc = "展开所有代码块", norema
 -- 6. Git 工具
 keymap("n", "<leader>gg", ":LazyGit<cr>", { desc = "打开 LazyGit" })
 
--- 7. <leader>tt 快速开关底部浮动终端
-keymap("n", "<leader>tt", ":ToggleTerm<cr>", { desc = "开关浮动终端" })
--- 快速打开/切换到不同的终端
-keymap("n", "<leader>t1", ":1ToggleTerm<cr>", { desc = "终端 1" })
-keymap("n", "<leader>t2", ":2ToggleTerm<cr>", { desc = "终端 2" })
-keymap("n", "<leader>t3", ":3ToggleTerm<cr>", { desc = "终端 3" })
+-- 7. 终端
+local function toggle_term(id)
+  vim.cmd("silent! ToggleTermToggleAll")
+  vim.cmd(id .. "ToggleTerm")
+end
 
--- 快速选择终端列表
--- keymap("n", "<leader>ts", ":ToggleTermSelect<cr>", { desc = "选择终端" })
+keymap("n", "<leader>t1", function() toggle_term(1) end, { desc = "终端 1" })
+keymap("n", "<leader>t2", function() toggle_term(2) end, { desc = "终端 2" })
+keymap("n", "<leader>t3", function() toggle_term(3) end, { desc = "终端 3" })
+keymap("n", "<leader>tn", function()
+  local terminals = vim.tbl_filter(function(buf)
+    return vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == "terminal"
+  end, vim.api.nvim_list_bufs())
+  toggle_term(#terminals + 1)
+end, { desc = "新终端" })
+keymap("n", "<leader>ts", ":ToggleTermSelect<cr>", { desc = "选择终端" })
+keymap("n", "<leader>tt", function() vim.cmd("ToggleTerm") end, { desc = "开关底部终端" })
+
+-- 8. 命令面板 (VS Code 风格)
+keymap("n", "<C-S-p>", "<cmd>Telescope commands<cr>", { desc = "命令面板" })
+keymap("n", "<leader><space>", "<cmd>Telescope commands<cr>", { desc = "命令面板 (备选)" })
 -- 在终端模式下，按 Esc 快速回到普通模式
 keymap("t", "<Esc>", [[<C-\><C-n>]], { desc = "退出终端插入模式" })
