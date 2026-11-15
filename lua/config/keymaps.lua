@@ -1,8 +1,9 @@
 local keymap = vim.keymap.set
 
--- 1. 基础编辑与 Leader 键
+-- 1. 基础编辑与 Leader 键（全局唯一定义处）
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
+
 keymap("i", "jk", "<Esc>", { desc = "快速退出插入模式" })
 keymap("n", "<leader>w", ":w<cr>", { desc = "保存文件" })
 keymap("n", "<leader>q", function()
@@ -28,7 +29,7 @@ keymap("n", "<C-l>", "<C-w>l", { desc = "右移窗口" })
 keymap("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "切换文件树" })
 keymap("n", "<leader>fe", "<cmd>NvimTreeFindFile<cr>", { desc = "定位当前文件" })
 
--- 3. Buffer 管理
+-- 3. Buffer 管理（关闭统一用 <leader>q）
 keymap("n", "<leader>bn", ":bnext<cr>", { desc = "下一个 Buffer" })
 keymap("n", "<leader>bp", ":bprevious<cr>", { desc = "上一个 Buffer" })
 keymap("n", "]b", ":bnext<cr>", { desc = "下一个 Buffer" })
@@ -38,23 +39,30 @@ keymap("n", "[b", ":bprevious<cr>", { desc = "上一个 Buffer" })
 keymap({ "n", "v" }, "<leader>y", [["+y]], { desc = "复制到系统剪贴板" })
 keymap({ "n", "v" }, "<leader>p", [["+p]], { desc = "从系统剪贴板粘贴" })
 
--- 5. 代码智能辅助 (LSP)
+-- 5. 代码智能辅助（纯内置 LSP，无插件依赖）
 keymap("n", "<leader>d", vim.diagnostic.open_float, { desc = "查看诊断" })
 keymap("n", "gd", vim.lsp.buf.definition, { desc = "跳转定义" })
+keymap("n", "gD", vim.lsp.buf.declaration, { desc = "跳转声明" })
+keymap("n", "gI", vim.lsp.buf.implementation, { desc = "跳转实现" })
 keymap("n", "K", vim.lsp.buf.hover, { desc = "悬浮文档" })
-keymap("n", "<leader>rn", vim.lsp.buf.rename, { desc = "重命名" })
 keymap("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "代码操作" })
 keymap("n", "gr", vim.lsp.buf.references, { desc = "查看引用" })
-keymap("n", "<leader>f", function() vim.lsp.buf.format({ async = true }) end, { desc = "格式化" })
--- 【💥 完美契合的折叠快捷键】
--- 切换折叠（za 的逻辑：如果是闭合的则打开，如果是打开的则闭合）
-vim.keymap.set("n", "<Tab>", "za", { desc = "折叠/展开当前代码块", noremap = true, silent = true })
 
--- 全部折叠 (zM)
-vim.keymap.set("n", "<Leader>zm", "zM", { desc = "折叠所有代码块", noremap = true, silent = true })
+-- 格式化统一走 conform.nvim（见 lua/plugins/formatting.lua）
+-- 重命名统一走 inc-rename.nvim（见 lua/plugins/editor.lua）
 
--- 全部展开 (zR)
-vim.keymap.set("n", "<Leader>zr", "zR", { desc = "展开所有代码块", noremap = true, silent = true })
+-- inlay hints 开关（gopls / vtsls 支持）
+keymap("n", "<leader>ih", function()
+  local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+  vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
+  vim.notify("inlay hints: " .. (enabled and "off" or "on"))
+end, { desc = "切换内联类型提示" })
+
+-- 折叠：LSP 提供 foldingRange 时按语法折叠（go / py / ts 均支持）
+keymap("n", "<Tab>", "za", { desc = "折叠/展开当前代码块", noremap = true, silent = true })
+keymap("n", "<Leader>zm", "zM", { desc = "折叠所有代码块", noremap = true, silent = true })
+keymap("n", "<Leader>zr", "zR", { desc = "展开所有代码块", noremap = true, silent = true })
+
 -- 6. Git 工具
 keymap("n", "<leader>gg", ":LazyGit<cr>", { desc = "打开 LazyGit" })
 
@@ -75,9 +83,8 @@ keymap("n", "<leader>tn", function()
 end, { desc = "新终端" })
 keymap("n", "<leader>ts", ":ToggleTermSelect<cr>", { desc = "选择终端" })
 keymap("n", "<leader>tt", function() vim.cmd("ToggleTerm") end, { desc = "开关底部终端" })
+keymap("t", "<Esc>", [[<C-\><C-n>]], { desc = "退出终端插入模式" })
 
--- 8. 命令面板 (VS Code 风格)
+-- 8. 命令面板
 keymap("n", "<C-S-p>", "<cmd>Telescope commands<cr>", { desc = "命令面板" })
 keymap("n", "<leader><space>", "<cmd>Telescope commands<cr>", { desc = "命令面板 (备选)" })
--- 在终端模式下，按 Esc 快速回到普通模式
-keymap("t", "<Esc>", [[<C-\><C-n>]], { desc = "退出终端插入模式" })

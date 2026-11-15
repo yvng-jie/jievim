@@ -1,11 +1,6 @@
+-- Lua 模块字节码缓存：日常启动提速（性能优化 ①）
+vim.loader.enable()
+
 require("config.options")
 require("config.keymaps")
 require("config.lazy")
-
-vim.api.nvim_create_autocmd("VimEnter", {
-  callback = function()
-    vim.schedule(function()
-      vim.cmd("NvimTreeOpen")
-    end)
-  end,
-})

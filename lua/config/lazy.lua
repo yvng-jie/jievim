@@ -30,5 +30,24 @@ require("lazy").setup({
   checker = { enabled = false },
   rocks = {
     enabled = false,
-  }
+  },
+  -- 性能优化 ③：禁用用不到的内置插件，减少 rtp 扫描与启动开销
+  performance = {
+    rtp = {
+      disabled_plugins = {
+        "netrw",
+        "netrwPlugin",
+        "netrwSettings",
+        "netrwFileHandlers",
+        "gzip",
+        "tarPlugin",
+        "tar",
+        "zipPlugin",
+        "zip",
+        "tohtml",
+        "2html",
+        "rrhelper",
+      },
+    },
+  },
 })

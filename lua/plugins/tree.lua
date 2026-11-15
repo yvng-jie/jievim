@@ -1,7 +1,8 @@
 return {
   {
     "nvim-tree/nvim-tree.lua",
-    lazy = false,
+    -- 性能优化 ④：不再启动时自动打开，改为首次使用时加载
+    cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeFocus", "NvimTreeCollapse" },
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       require("nvim-tree").setup({

@@ -95,9 +95,61 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- 高亮 yank 内容 (增强体验)
-
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = augroup,
   callback = function() vim.highlight.on_yank({ higroup = "Visual", timeout = 200 }) end,
+})
+
+--------------------------------------------------
+-- mason bin 加入 PATH-- （conform 的 goimports/prettier/stylua、dap 适配器、pyright-langserver 等都靠它）
+--------------------------------------------------
+
+vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
+
+-- nvim-navic：多个 LSP 同时挂载同一 buffer（如 vue_ls + vtsls）时不告警
+vim.g.navic_silence = true
+
+--------------------------------------------------
+-- 保存时自动格式化开关（性能/习惯兜底）
+-- 临时关闭：:lua vim.g.autoformat = false
+--------------------------------------------------
+
+vim.g.autoformat = true
+
+--------------------------------------------------
+-- 大文件防护（性能优化 ⑥）
+-- >1MB 或 >5000 行：关 treesitter / 折叠 / undofile，避免卡顿
+--------------------------------------------------
+
+local bigfile = vim.api.nvim_create_augroup("UserBigFile", { clear = true })
+
+vim.api.nvim_create_autocmd("BufReadPost", {
+  group = bigfile,
+  callback = function(ev)
+    if vim.b[ev.buf].bigfile_checked then return end
+    vim.b[ev.buf].bigfile_checked = true
+
+    local path = vim.api.nvim_buf_get_name(ev.buf)
+    if path == "" then return end
+
+    local ok, stat = pcall(vim.uv.fs_stat, path)
+    local size = (ok and stat and stat.size) or 0
+    local lines = vim.api.nvim_buf_line_count(ev.buf)
+
+    if size > 1024 * 1024 or lines > 5000 then
+      vim.b[ev.buf].bigfile = true
+      vim.bo[ev.buf].undofile = false
+      vim.bo[ev.buf].foldmethod = "manual"
+      vim.bo[ev.buf].spell = false
+      pcall(vim.treesitter.stop, ev.buf)
+      vim.notify(
+        ("大文件模式：%s（%d 行），已关闭 treesitter/折叠/undo"):format(
+          vim.fn.fnamemodify(path, ":t"),
+          lines
+        ),
+        vim.log.levels.WARN
+      )
+    end
+  end,
 })
 
