@@ -2,6 +2,14 @@ return {
   {
     "akinsho/bufferline.nvim",
     event = "VeryLazy",
+    keys = {
+      -- 标签切换（注意：会覆盖 Vim 原生的 H=屏幕顶 / L=屏幕底）
+      { "H", "<cmd>BufferLineCyclePrev<cr>", desc = "上一个标签" },
+      { "L", "<cmd>BufferLineCycleNext<cr>", desc = "下一个标签" },
+      -- 不改原生 H/L 的替代键（终端需支持 Alt 键直传）
+      { "<A-h>", "<cmd>BufferLineCyclePrev<cr>", desc = "上一个标签 (Alt)" },
+      { "<A-l>", "<cmd>BufferLineCycleNext<cr>", desc = "下一个标签 (Alt)" },
+    },
     config = function()
       require("bufferline").setup({
         options = {

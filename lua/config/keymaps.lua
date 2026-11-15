@@ -29,6 +29,38 @@ keymap("n", "<C-l>", "<C-w>l", { desc = "右移窗口" })
 keymap("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "切换文件树" })
 keymap("n", "<leader>fe", "<cmd>NvimTreeFindFile<cr>", { desc = "定位当前文件" })
 
+-- 树根切到「当前文件所在 Git 仓库」
+-- nvim-tree 一棵树只显示一个仓库的状态，嵌套仓库需手动切根
+keymap("n", "<leader>eR", function()
+  local api = require("nvim-tree.api")
+
+  -- 取「当前上下文所在目录」：光标在树里时用选中的节点，否则用当前文件
+  local function context_dir()
+    local buf = vim.api.nvim_get_current_buf()
+    if vim.bo[buf].filetype == "NvimTree" then
+      local ok, node = pcall(api.node.get_cursor)
+      if ok and node and node.absolute_path then
+        local p = node.absolute_path
+        return vim.fn.isdirectory(p) == 1 and p or vim.fn.fnamemodify(p, ":p:h")
+      end
+    end
+    local file = vim.api.nvim_buf_get_name(buf)
+    if file ~= "" then return vim.fn.fnamemodify(file, ":p:h") end
+    return vim.fn.getcwd()
+  end
+
+  local dir = context_dir()
+  local root = vim.fn.systemlist({ "git", "-C", dir, "rev-parse", "--show-toplevel" })[1]
+  if vim.v.shell_error ~= 0 or not root or root == "" then
+    vim.notify("「" .. vim.fn.fnamemodify(dir, ":~") .. "」不在 Git 仓库中", vim.log.levels.WARN)
+    return
+  end
+
+  api.tree.open()
+  api.tree.change_root(root)
+  vim.notify("树根 → " .. vim.fn.fnamemodify(root, ":~"))
+end, { desc = "树根切到当前仓库" })
+
 -- 3. Buffer 管理（关闭统一用 <leader>q）
 keymap("n", "<leader>bn", ":bnext<cr>", { desc = "下一个 Buffer" })
 keymap("n", "<leader>bp", ":bprevious<cr>", { desc = "上一个 Buffer" })

@@ -25,7 +25,8 @@ return {
     opts = {
       automatic_enable = false,
       ensure_installed = {
-        "gopls",
+        -- gopls 不交给 mason：它只能用 `go install` 装，而 proxy.golang.org 在你这里不通
+        -- 已装在 ~/go/bin/gopls，vim.lsp.enable("gopls") 直接从 PATH 取
         "pyright",
         "ruff",
         "vtsls",

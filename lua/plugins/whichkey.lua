@@ -26,7 +26,9 @@ return {
         { "<leader>w", desc = "保存文件" },
         { "<leader>q", desc = "关闭当前 Buffer" },
         { "<leader>h", desc = "取消搜索高亮" },
+        { "<leader>e", group = "文件树" },
         { "<leader>e", desc = "切换文件树" },
+        { "<leader>eR", desc = "树根切到当前仓库" },
         { "<leader>fe", desc = "定位当前文件" },
         -- 剪贴板
         { "<leader>y", desc = "复制到系统剪贴板" },
