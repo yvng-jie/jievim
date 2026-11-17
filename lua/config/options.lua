@@ -72,6 +72,20 @@ opt.listchars = { tab = "→ ", trail = "·", nbsp = "␣" }
 
 local augroup = vim.api.nvim_create_augroup("UserConfig", { clear = true })
 
+-- Go 缩进：gofmt 的官方风格是 **Tab**（不是空格）
+-- 所以这里用 Tab + 显示宽度 4，看起来就是 4 列缩进，且与 gofmt 完全一致
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup,
+  pattern = "go",
+  callback = function()
+    vim.opt_local.expandtab = false -- 按 Tab 插入真 Tab，不是空格
+    vim.opt_local.tabstop = 4       -- 一个 Tab 显示为 4 列
+    vim.opt_local.shiftwidth = 4    -- >> << 缩进一级 = 4 列
+    vim.opt_local.softtabstop = 0   -- Tab 键总是插入 Tab
+  end,
+})
+
 -- Python 缩进
 
 vim.api.nvim_create_autocmd("FileType", {
@@ -87,10 +101,14 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup,
-  pattern = { "markdown", "text" },
+  pattern = { "markdown", "text", "gitcommit" },
   callback = function()
     vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true      -- 中文段落按词换行，不硬切
+    vim.opt_local.breakindent = true
     vim.opt_local.spell = true
+    -- 关键：不开 cjk 的话，每个中文词都会被当成拼写错误（满屏红波浪线）
+    vim.opt_local.spelllang = { "en", "cjk" }
   end,
 })
 
@@ -115,6 +133,14 @@ vim.g.navic_silence = true
 --------------------------------------------------
 
 vim.g.autoformat = true
+
+--------------------------------------------------
+-- 内联类型/参数提示（inlay hints）默认开关
+-- false = 默认不显示，需要时按 <leader>ih 临时打开
+-- 想改回默认显示：把下面改成 true
+--------------------------------------------------
+
+vim.g.inlay_hints = false
 
 --------------------------------------------------
 -- 大文件防护（性能优化 ⑥）

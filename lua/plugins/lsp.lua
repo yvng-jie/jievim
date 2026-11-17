@@ -233,7 +233,8 @@ return {
           if not client then return end
 
           if
-            client:supports_method("textDocument/inlayHint")
+            vim.g.inlay_hints ~= false
+            and client:supports_method("textDocument/inlayHint")
             and not vim.tbl_contains({ "vue" }, vim.bo[ev.buf].filetype)
             and not vim.b[ev.buf].bigfile
           then

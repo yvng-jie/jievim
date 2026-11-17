@@ -28,7 +28,8 @@ return {
         json = { "prettier" },
         jsonc = { "prettier" },
         yaml = { "prettier" },
-        markdown = { "prettier" },
+        -- markdown 不给 prettier：它会把整篇文件重排（列表符、空行）。
+        -- 表格对齐由 mkdnflow 负责（只动表格，不碰正文）
         lua = { "stylua" },
       },
       default_format_opts = {

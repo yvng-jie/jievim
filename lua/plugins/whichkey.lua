@@ -51,6 +51,17 @@ return {
         { "<leader>s", group = "批量替换" },
         -- 大纲
         { "<leader>o", desc = "大纲侧栏" },
+        -- Markdown
+        { "<leader>m", group = "Markdown" },
+        { "<leader>mm", desc = "切换渲染" },
+        { "<leader>mM", desc = "全局切换渲染" },
+        { "<leader>mS", desc = "侧边预览" },
+        { "<leader>mx", desc = "勾选任务" },
+        { "<leader>mf", desc = "对齐表格" },
+        { "<leader>mt", group = "表格" },
+        { "<leader>mtr", desc = "表格加一行" },
+        { "<leader>mtc", desc = "表格加一列" },
+        { "<leader>mtd", desc = "表格删一行" },
         -- Git
         { "<leader>gg", desc = "打开 LazyGit" },
         -- 终端

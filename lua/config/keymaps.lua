@@ -98,6 +98,25 @@ keymap("n", "<Leader>zr", "zR", { desc = "展开所有代码块", noremap = true
 -- 6. Git 工具
 keymap("n", "<leader>gg", ":LazyGit<cr>", { desc = "打开 LazyGit" })
 
+-- Markdown：勾选 / 取消任务项（- [ ] ↔ - [x]）
+keymap("n", "<leader>mx", function()
+  if vim.bo.filetype ~= "markdown" then
+    vim.notify("只在 markdown 中可用", vim.log.levels.WARN)
+    return
+  end
+  local line = vim.api.nvim_get_current_line()
+  local new
+  if line:match("^%s*[-*+] %[ %]") then
+    new = line:gsub("%[ %]", "[x]", 1)
+  elseif line:match("^%s*[-*+] %[[xX]%]") then
+    new = line:gsub("%[[xX]%]", "[ ]", 1)
+  else
+    vim.notify("当前行不是任务项（- [ ]）", vim.log.levels.WARN)
+    return
+  end
+  vim.api.nvim_set_current_line(new)
+end, { desc = "Markdown 勾选任务" })
+
 -- 7. 终端
 local function toggle_term(id)
   vim.cmd("silent! ToggleTermToggleAll")
